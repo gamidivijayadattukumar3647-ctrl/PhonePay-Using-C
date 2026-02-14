@@ -1,0 +1,289 @@
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+#include<unistd.h>
+void main() {
+	long long int num,temp,num1;
+	int choose,count=0,pin,select,val,amount=5000,services,repin,flag=0,ropin,pcount=0,yes,classi=0;
+	FILE*fp1=NULL,*fp3=NULL;
+	FILE* fp2=NULL;
+	char name[30],name1[20];
+	printf("1)Create an account:\n2)login an account");
+	scanf("%d",&choose);
+	if(choose==1) {
+		printf("Enter Your phn number");
+		scanf("%lld",&num);
+		temp = num;
+		while(temp) {
+			count++;
+			temp/=10;
+		}
+		if(count!=10)
+			printf("Enter a valid number:");
+		else
+		{	printf("Enter a name:");
+			scanf("%s",name);
+			int otp,reotp;
+			otp = rand()%900000+100000;
+			printf("OTP is :%d",otp);
+up:
+			printf("Enter otp:");
+			scanf("%d",&reotp);
+			if(reotp!=otp)
+			{	printf("Your otp is wrong pls reenter it..");
+				goto up;
+			}
+			else
+				printf("account is created");
+
+
+			fp1=fopen("Bank.txt","a");
+			if(fp1==NULL)
+				printf("file is not created");
+			else
+			{
+				//fprintf(fp1,"%s %lld\n",name,num);
+				printf("\nCreate a new pin :");
+				scanf("%d",&pin);
+
+				fp3=fopen("pin.txt","a");
+				fprintf(fp3,"%d\n",pin);
+				fclose(fp3);
+				fprintf(fp1,"%s %lld %d\n",name,num,pin);
+
+ball:
+				printf("1)transactions \n2)Bank Balance \n");
+				scanf("%d",&select);
+				count=0;
+				switch(select) {
+				case 1:
+					printf("Enter amount you need to transactions:");
+					scanf("%d",&val);
+					if(amount>=val) {
+						amount -=val;
+
+						printf("Enter pin value:");
+piny:
+						scanf("%d",&repin);
+						fp3=fopen("pin.txt","a");
+						fscanf(fp3,"%d",&pin);
+						if(pin==repin)
+							printf("transaction successful");
+						else {
+							printf("re Enter the pin\n");
+							count++;
+							if(count==3) {
+								printf("Enter after 5 sec:\n");
+								for(int i=5; i>0; i--) {
+									printf("Remaining time is %d second\n",i);
+									sleep(1);
+								}
+							}
+							printf("\nRe enter pin:\n");
+							goto piny;
+
+						}
+
+					}
+					else
+						printf("Insuficient Funds");
+					break;
+
+				case 2:
+					printf("Enter pin value:");
+pine:
+					scanf("%d",&repin);
+					fp3=fopen("pin.txt","a");
+					fscanf(fp3,"%d\n",&pin);
+					if(pin==repin)
+						printf("transaction successful");
+					else {
+						//printf("re Enter the pin\n");
+						count++;
+						if(count==3) {
+							printf("Enter after 5 sec:\n");
+							for(int i=5; i>0; i--) {
+								printf("Remaining time is %d second\n",i);
+								sleep(1);
+							}
+						}
+						printf("\nRe enter pin:\n");
+						goto pine;
+
+					}
+
+					printf("Your Balance is :%d",amount);
+
+					break;
+				}
+
+				printf("Do you want any other services sir...\n");
+				printf("1)yes\n2)No");
+				scanf("%d",&services);
+				if(services==1)
+					goto ball;
+				else {
+					printf("\nThank you sir...");
+					exit(1);
+				}
+
+
+			}
+
+		}
+	}
+
+	else if(choose==2) {
+		count=0;
+		printf("Enter your name:");
+		scanf("%s",name1);
+		printf("Enter phn number:");
+		scanf("%lld",&num1);
+		printf("Enter pin :");
+		scanf("%d",&ropin);
+		fp1=fopen("Bank.txt","r");
+		fp2=fopen("login.txt","w");
+		if(fp1==NULL||fp2==NULL)
+			printf("file is not created..");
+		else {
+			//fprintf(fp2,"%s %lld",name,num1);
+			while(!feof(fp1)) {
+				fscanf(fp1,"%s %lld %d",name,&num,&pin);
+				if(strcmp(name,name1)==0&&num==num1&&pin==ropin)
+					flag=1;
+			}
+			if(flag==1) {
+				printf("login is successful...\n");
+pins:
+				printf("Enter pin for the account open:");
+				scanf("%d",&ropin);
+				yes=ropin;
+				
+				if(pin==ropin) {
+call:
+					pcount=0;
+cat:
+					printf("1)transaction\n2)BankBalance");
+					scanf("%d",&select);
+					if(select==1) {
+						printf("Enter amount you want to withdraw:");
+						scanf("%d",&val);
+cond:
+						printf("Enter a pin:");
+						scanf("%d",&ropin);
+						if(ropin==yes) {
+lib:
+							if(amount<val)
+								printf("Insuficient Funds..");
+							else {
+								printf("%d amount withdraw from your account...",val);
+								printf("\nTransaction is Successful");
+								amount-=val;
+							}
+						}
+						else
+
+						{	pcount=0;
+pack:
+							printf("Re Enter pin:");
+							scanf("%d",&ropin);
+							pcount++;
+							if(ropin==pin)
+								goto lib;
+							if(pcount==3) {
+								for(int i=5; i>-1; i--) {
+									printf("Please try after %d sec...\n",i);
+									sleep(1);
+								}
+								goto cond;
+
+							}
+							else
+								goto pack;
+						}
+
+					}
+					if(select==2) {
+bamk:
+						printf("Enter your pin:");
+						scanf("%d",&ropin);
+						if(ropin==yes)
+corr:
+							printf("Your BankBalance is %d",amount);
+						else
+						{
+							pcount=0;
+land:
+							printf("Re Enter pin:");
+							scanf("%d",&ropin);
+							pcount++;
+							if(ropin==pin)
+								goto corr;
+							if(pcount==3)
+							{printf("Enter after 5 secs..\n");
+								for(int i=5; i>=0; i--) {
+									printf("Try after %d sec..\n",i);
+									sleep(1);
+								}
+								goto bamk;
+							}
+							else
+								goto land;
+						}
+
+					}
+				}
+
+				else {
+					fp3=fopen("pin.txt","r");
+					fscanf(fp3,"%d\n",&pin);
+
+					printf("Re Enter pin :");
+pinl:
+					scanf("%d",&ropin);
+					pcount++;
+					if(ropin==pin)
+						goto cat;
+
+					if(pcount==3) {
+						for(int i=5; i>=0; i--) {
+							// printf("Please try after 5 sec....");
+							printf("\nTry after %d sec...",i);
+							sleep(1);
+						}
+						goto pins;
+
+					}
+
+					else
+					{	printf("Re Enter pin:");
+						goto pinl;
+					}
+				}
+				printf("Do you want any other services sir...\n");
+				printf("1)yes\n2)No");
+				scanf("%d",&services);
+				if(services==1)
+					goto call;
+				else {
+					printf("\nThank you sir...");
+					exit(1);
+				}
+
+			}
+
+
+
+			else
+			{	printf("Login is not successful\n");
+				printf("Please try with correct one...");
+			}
+		}
+		fclose(fp1);
+		fclose(fp2);
+
+	}
+
+
+
+}
